@@ -58,17 +58,17 @@ fun NaraNav(nav: NavHostController = rememberNavController(), start: StartVM = h
                     composable("onboarding") { OnboardingScreen { nav.navigate("login") { popUpTo("onboarding") { inclusive = true } } } }
                     composable("login") { LoginScreen({ nav.navigate("home") { popUpTo(0) } }, { nav.navigate("register") }, { nav.navigate("forgot") }) }
                     composable("register") { RegisterScreen({ nav.navigate("verify") }, { nav.popBackStack() }) }
-                    composable("forgot") { ForgotScreen { nav.popBackStack() } }
-                    composable("verify") { VerifyEmailScreen { nav.navigate("login") { popUpTo(0) } } }
-                    composable("newpassword") { NewPasswordScreen { nav.navigate("home") { popUpTo(0) } } }
-                    composable("share") { ShareScreen { nav.navigate("home") { popUpTo(0) } } }
+                    composable("forgot") { ForgotScreen(onBack = { nav.popBackStack() }) }
+                    composable("verify") { VerifyEmailScreen(onContinue = { nav.navigate("login") { popUpTo(0) } }) }
+                    composable("newpassword") { NewPasswordScreen(onDone = { nav.navigate("home") { popUpTo(0) } }) }
+                    composable("share") { ShareScreen(onDone = { nav.navigate("home") { popUpTo(0) } }) }
                     composable("home") { HomeScreen({ top("timeline") }, { nav.navigate("accounts") }, { top("alerts") }, { top("friends") }) }
                     composable("timeline") { TimelineScreen() }
                     composable("friends") { FriendsScreen({ nav.navigate("privacy") }) }
                     composable("alerts") { NotificationsScreen() }
                     composable("settings") { SettingsScreen({ nav.navigate("accounts") }, { nav.navigate("privacy") }, ::loggedOut) }
-                    composable("accounts") { AccountsScreen { nav.popBackStack() } }
-                    composable("privacy") { PrivacyScreen { nav.popBackStack() } }
+                    composable("accounts") { AccountsScreen(onBack = { nav.popBackStack() }) }
+                    composable("privacy") { PrivacyScreen(onBack = { nav.popBackStack() }) }
                 }
             }
         }
