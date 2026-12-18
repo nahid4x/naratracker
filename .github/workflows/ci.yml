@@ -1,0 +1,25 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  database:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+      - run: supabase start -x storage-api,imgproxy,realtime,studio,inbucket,edge-runtime,logflare,vector
+      - run: supabase db reset
+      - run: supabase test db        # pgTAP: RLS, leakage, rate limits, deletion cleanup
+  functions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+      - run: deno test supabase/functions/_shared/   # HMAC, replay, token crypto, PKCE, CSRF state
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: gradle :app:testLiveDebugUnitTest :app:assembleLiveRelease -PSUPABASE_URL=https://example.supabase.co

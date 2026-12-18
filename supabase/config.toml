@@ -1,0 +1,25 @@
+project_id = "nara-tracker"
+[api]
+port = 54321
+[db]
+port = 54322
+major_version = 15
+[auth]
+site_url = "https://nara.example.app"
+additional_redirect_urls = ["https://nara.example.app/auth"]
+enable_signup = true
+jwt_expiry = 900                 # short-lived access tokens (15 min)
+enable_refresh_token_rotation = true
+refresh_token_reuse_interval = 10
+[auth.email]
+enable_confirmations = true
+double_confirm_changes = true
+[auth.rate_limit]
+email_sent = 4
+sign_in_sign_ups = 30
+[functions.oauth-callback]
+verify_jwt = false               # browser redirect from the provider; protected by state+PKCE
+[functions.webhook-ingest]
+verify_jwt = false               # protected by HMAC signature + timestamp + replay table
+[functions.notify-push]
+verify_jwt = false               # protected by shared secret header from the DB webhook
