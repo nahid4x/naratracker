@@ -22,4 +22,6 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
       - run: gradle :app:testLiveDebugUnitTest :app:assembleLiveRelease -PSUPABASE_URL=https://example.supabase.co
