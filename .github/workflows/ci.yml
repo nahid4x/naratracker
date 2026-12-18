@@ -8,13 +8,13 @@ jobs:
       - uses: supabase/setup-cli@v1
       - run: supabase start -x storage-api,imgproxy,realtime,studio,inbucket,edge-runtime,logflare,vector,postgrest
       - run: supabase db reset
-      - run: supabase test db
+      - run: supabase test db        # pgTAP: RLS, leakage, rate limits, deletion cleanup
   functions:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: denoland/setup-deno@v2
-      - run: deno test supabase/functions/_shared/
+      - run: deno test supabase/functions/_shared/   # HMAC, replay, token crypto, PKCE, CSRF state
   android:
     runs-on: ubuntu-latest
     steps:

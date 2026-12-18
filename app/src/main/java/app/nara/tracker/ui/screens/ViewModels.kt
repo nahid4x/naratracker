@@ -19,14 +19,15 @@ abstract class ListVM<T> : ViewModel() {
         _state.value = fetch().fold({ if (it.isEmpty()) UiState.Empty else UiState.Content(it) },
             { UiState.Error("Something went wrong.") }) } }
     protected fun act(block: suspend () -> Result<*>) = viewModelScope.launch { block(); load() }
-    init { load() }
 }
 
 @HiltViewModel class TimelineVM @Inject constructor(private val r: ActivityRepository) : ListVM<ActivityEvent>() {
+    init { load() }
     val filter = MutableStateFlow<Platform?>(null)
     override suspend fun fetch() = r.timeline()
 }
 @HiltViewModel class FriendsVM @Inject constructor(private val r: FriendsRepository) : ListVM<Friend>() {
+    init { load() }
     override suspend fun fetch() = r.friends()
     fun respond(id: String, ok: Boolean) = act { r.respond(id, ok) }
     fun remove(id: String) = act { r.remove(id) }
@@ -35,15 +36,18 @@ abstract class ListVM<T> : ViewModel() {
     fun approve(id: String) = act { r.approveIncoming(id) }
 }
 @HiltViewModel class NotificationsVM @Inject constructor(private val r: NotificationsRepository) : ListVM<AppNotification>() {
+    init { load() }
     override suspend fun fetch() = r.all()
     fun markAllRead() = act { r.markAllRead() }
 }
 @HiltViewModel class AccountsVM @Inject constructor(private val r: AccountsRepository) : ListVM<SocialAccount>() {
+    init { load() }
     override suspend fun fetch() = r.accounts()
     fun connect(p: Platform) = act { r.connect(p) }
     fun disconnect(p: Platform) = act { r.disconnect(p) }
 }
 @HiltViewModel class PrivacyVM @Inject constructor(private val r: PrivacyRepository) : ListVM<FriendPermission>() {
+    init { load() }
     override suspend fun fetch() = r.permissions()
     fun setCategory(id: String, c: Category, on: Boolean) = act { r.setCategory(id, c, on) }
     fun pause(id: String, p: Boolean) = act { r.setPaused(id, p) }

@@ -9,6 +9,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -91,10 +93,10 @@ fun TimelineScreen(vm: TimelineVM = hiltViewModel()) {
             val list = all.filter { filter == null || it.platform == filter }.sortedByDescending { it.occurredAt }
             if (list.isEmpty()) EmptyState(Icons.Filled.FilterAltOff, "No matches", "Try another platform filter.", "Show all") { vm.filter.value = null }
             else LazyColumn(verticalArrangement = Arrangement.spacedBy(Space.sm), contentPadding = PaddingValues(bottom = Space.lg)) {
-                list.groupBy { dayGroup(it.occurredAt) }.forEach { (day, items) ->
+                list.groupBy { dayGroup(it.occurredAt) }.forEach { (day, dayItems) ->
                     stickyHeader(key = "h$day") { Text(day, Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).padding(vertical = Space.xs),
                         style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                    items(items, key = { it.id }) { ActivityRow(it) }
+                    items(dayItems, key = { it.id }) { ActivityRow(it) }
                 }
             }
         }

@@ -53,7 +53,7 @@ private suspend fun <T> fake(v: T): Result<T> { delay(450); return Result.succes
     override suspend fun friends() = fake(list.toList())
     override suspend fun respond(id: String, accept: Boolean) = fake(Unit).also {
         val i = list.indexOfFirst { it.id == id }
-        if (i >= 0) if (accept) list[i] = list[i].copy(status = FriendStatus.Accepted, sharing = SharingState.WaitingForYou) else list.removeAt(i)
+        if (i >= 0) { if (accept) { list[i] = list[i].copy(status = FriendStatus.Accepted, sharing = SharingState.WaitingForYou) } else { list.removeAt(i) } }
     }
     override suspend fun remove(id: String) = fake(Unit).also { list.removeAll { it.id == id } }
     override suspend fun block(id: String) = fake(Unit).also { list.removeAll { it.id == id } }

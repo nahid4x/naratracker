@@ -8,7 +8,7 @@ import kotlin.coroutines.resume
 object Push {
     suspend fun currentToken(): String? = runCatching {
         suspendCancellableCoroutine<String?> { c ->
-            FirebaseMessaging.getInstance().token.addOnCompleteListener { c.resume(it.result) }
+            FirebaseMessaging.getInstance().token.addOnCompleteListener { c.resume(if (it.isSuccessful) it.result else null) }
         }
     }.getOrNull()
 }

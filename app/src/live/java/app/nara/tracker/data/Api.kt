@@ -47,18 +47,25 @@ class Api @Inject constructor(private val store: SessionStore) {
     suspend fun array(path: String) = JSONArray(request("GET", path).ifBlank { "[]" })
 
     /** Single-flight refresh. On rejection the session is cleared (forces re-login). */
-    suspend fun refresh(): Boolean = lock.withLock {
-        if (store.expiresAtMs - System.currentTimeMillis() >= 60_000) return true     // someone else refreshed
-        val rt = store.refresh ?: return false
-        withContext(Dispatchers.IO) {
-            val req = Request.Builder().url("$base/auth/v1/token?grant_type=refresh_token").header("apikey", anon)
-                .post(JSONObject().put("refresh_token", rt).toString().toRequestBody(json)).build()
-            runCatching {
-                http.newCall(req).execute().use { r ->
-                    if (!r.isSuccessful) { if (r.code in 400..401) store.clear(); false }
-                    else { storeSession(JSONObject(r.body!!.string())); true }
-                }
-            }.getOrDefault(false)
+    suspend fun refresh(): Boolean {
+        return lock.withLock {
+            if (store.expiresAtMs - System.currentTimeMillis() >= 60_000) return@withLock true   // someone else refreshed
+            val rt = store.refresh ?: return@withLock false
+            withContext(Dispatchers.IO) {
+                val req = Request.Builder().url("$base/auth/v1/token?grant_type=refresh_token").header("apikey", anon)
+                    .post(JSONObject().put("refresh_token", rt).toString().toRequestBody(json)).build()
+                runCatching {
+                    http.newCall(req).execute().use { r ->
+                        if (!r.isSuccessful) {
+                            if (r.code in 400..401) store.clear()
+                            false
+                        } else {
+                            storeSession(JSONObject(r.body!!.string()))
+                            true
+                        }
+                    }
+                }.getOrDefault(false)
+            }
         }
     }
     fun storeSession(o: JSONObject) = store.save(o.getString("access_token"), o.getString("refresh_token"),
